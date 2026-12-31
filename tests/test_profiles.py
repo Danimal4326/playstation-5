@@ -728,6 +728,8 @@ async def test_player_shows_profile_game(
     )
     assert (state := hass.states.get("sensor.ps5_123_game")) is not None
     assert state.state == "unknown"
+    assert (player := hass.states.get(E_PLAYER)) is not None
+    assert player.attributes["app_name"] == ONLINE_ID
 
 
 async def test_player_prefers_console_account(
@@ -736,6 +738,18 @@ async def test_player_prefers_console_account(
     console.answer = status(on=True)
     _, title, _, _ = await _player(hass, aioclient_mock, PRESENCE)
     assert title == PRESENCE["basicPresence"]["gameTitleInfoList"][0]["titleName"]
+    assert (player := hass.states.get(E_PLAYER)) is not None
+    assert player.attributes["app_name"] == PROFILE["onlineId"]
+
+
+async def test_player_without_online_id_keeps_title(
+    hass: HomeAssistant, console: Console, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Without the PSN cloud nobody knows who plays: the title as before."""
+    console.answer = status(on=True, app=("Local Game", "PPSA00001_00"))
+    await _setup(hass, ENTRY_DATA, profile=False)
+    assert (player := hass.states.get(E_PLAYER)) is not None
+    assert (player.attributes["media_title"], player.attributes["app_name"]) == ("Local Game", "Local Game")
 
 
 async def test_player_ignores_profile_not_on_this_console(
