@@ -83,6 +83,23 @@ def cloud_game(coordinator: PS5Coordinator) -> dict[str, Any]:
     return psn.data.game if psn.data.playing_on_ps5 else {}
 
 
+def active_game(coordinator: PS5Coordinator) -> dict[str, Any]:
+    """The game of whoever is playing: the console's account first, then the additional profiles in their order (#3).
+
+    PSN does not say which PS5 a profile is on: like its "on this PS5" sensor, this only checks that the console is on.
+    """
+    if game := cloud_game(coordinator):
+        return game
+    psn = coordinator.psn
+    if not coordinator.data.is_on or psn is None or not psn.last_update_success or psn.data is None:
+        return {}
+    for profile in psn.profiles:
+        data = psn.data.profiles.get(profile.account_id)
+        if data is not None and not data.failed and data.playing_on_ps5:
+            return data.game
+    return {}
+
+
 class PS5GameSensor(PS5Entity, SensorEntity):
     """Laufendes Spiel: lokal (falls die Konsole es meldet) oder aus der PSN-Cloud."""
 

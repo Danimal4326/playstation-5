@@ -14,7 +14,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import STATE_ON, PS5ConfigEntry, PS5Coordinator
 from .entity import PS5Entity
-from .sensor import cloud_game
+from .sensor import active_game
 
 PARALLEL_UPDATES = 1
 
@@ -49,7 +49,7 @@ class PS5MediaPlayer(PS5Entity, MediaPlayerEntity):
 
     @property
     def media_title(self) -> str | None:
-        return self.coordinator.data.app_name or cloud_game(self.coordinator).get("titleName")
+        return self.coordinator.data.app_name or active_game(self.coordinator).get("titleName")
 
     @property
     def app_name(self) -> str | None:
@@ -57,11 +57,11 @@ class PS5MediaPlayer(PS5Entity, MediaPlayerEntity):
 
     @property
     def app_id(self) -> str | None:
-        return self.coordinator.data.title_id or cloud_game(self.coordinator).get("npTitleId")
+        return self.coordinator.data.title_id or active_game(self.coordinator).get("npTitleId")
 
     @property
     def media_image_url(self) -> str | None:
-        game = cloud_game(self.coordinator)
+        game = active_game(self.coordinator)
         return game.get("conceptIconUrl") or game.get("npTitleIconUrl")
 
     @property
